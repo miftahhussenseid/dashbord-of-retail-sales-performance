@@ -1782,8 +1782,6 @@ app.index_string = """
 
 print("Starting Retail Sales Performance Dashboard...")
 
-app.run(
-    debug=False,
-    port=8064,
-    jupyter_mode="external"
-)
+print("Starting Retail Sales Performance Dashboard...")
+app.run(debug=False, port=8064)
+
