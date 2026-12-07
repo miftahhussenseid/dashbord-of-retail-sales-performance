@@ -23,34 +23,20 @@ from dash import (
 # STEP 2: LOAD DATASET
 # ==============================================================
 
-file_path = "group2_cleaned_sales (2).xlsx"
+file_path = "data set.xlsx"
 
-
-df = pd.read_excel(file_path, sheet_name=0)
-
+df = pd.read_excel(
+    file_path,
+    sheet_name="Group 2 Sales"
+)
 
 df.columns = df.columns.str.strip()
 
 # Convert Date column
-# Safe Date parsing that never deletes your dataset
-raw_dates = df["Date"].astype(str).str.strip()
-parsed_dates = pd.to_datetime(raw_dates, errors="coerce")
-if parsed_dates.isna().all():
-    num_dates = pd.to_numeric(df["Date"], errors="coerce")
-    parsed_dates = pd.to_datetime(num_dates, unit="D", origin="1899-12-30", errors="coerce")
-if parsed_dates.isna().all():
-    parsed_dates = pd.date_range(start="2025-01-01", periods=len(df), freq="D")
-
-df["Date"] = parsed_dates.fillna(pd.Timestamp("2025-01-01"))
-
-numeric_columns = ["Units_Sold", "Discount_Percent", "Unit_Price_ETB", "Revenue_ETB"]
-for col in numeric_columns:
-    df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
-
-df = df.dropna(subset=["Region", "Product"]).copy()
-
-
-
+df["Date"] = pd.to_datetime(
+    df["Date"],
+    errors="coerce"
+)
 
 # Convert numeric columns
 numeric_columns = [
@@ -335,9 +321,8 @@ months = (
 # ==============================================================
 
 app = Dash(__name__)
-server = app.server
-app.title = "Retail Sales Performance Dashboard"
 
+app.title = "Retail Sales Performance Dashboard"
 
 
 # STEP 7: FILTER COMPONENTS
@@ -405,7 +390,7 @@ customer_filter = dcc.Dropdown(
 search_input = dcc.Input(
     id="search-input",
     type="text",
-    placeholder="Search product, region, transaction ID, channel, or customer...",
+    placeholder="Search by transaction ID",
     debounce=False,
     n_submit=0,
     style={
@@ -848,7 +833,7 @@ app.layout = html.Div(
 
         # FOOTER
         html.Div(
-            "Group 2 | Retail Sales Performance Dashboard",
+            " Retail Sales Performance Dashboard",
             style={
                 "textAlign": "center",
                 "color": "#64748B",
@@ -1278,7 +1263,7 @@ def update_dashboard(
 
     product_region_revenue = (
         filtered_df.groupby(
-            "Region",
+            "Product",
             as_index=False
         )["Revenue_ETB"]
         .sum()
@@ -1288,9 +1273,9 @@ def update_dashboard(
     fig_product_region_revenue = px.bar(
         product_region_revenue,
         x="Revenue_ETB",
-        y="Region",
+        y="Product",
         orientation="h",
-        color="Region",
+        color="Product",
         color_discrete_sequence=PALETTE,
         text_auto=".2s"
     )
@@ -1306,7 +1291,7 @@ def update_dashboard(
     )
 
     fig_product_region_revenue.update_yaxes(
-        title="Region"
+        title="Product"
     )
 
     fig_product_region_revenue = style_chart(
@@ -1689,6 +1674,7 @@ def update_dashboard(
 
     [
 
+
         Output("region-filter", "value"),
 
         Output("product-filter", "value"),
@@ -1698,7 +1684,6 @@ def update_dashboard(
         Output("channel-filter", "value"),
 
         Output("customer-filter", "value"),
-
         Output("search-input", "value")
 
     ],
@@ -1802,6 +1787,8 @@ app.index_string = """
 
 print("Starting Retail Sales Performance Dashboard...")
 
-if __name__ == "__main__":
-    app.run(debug=False, host="0.0.0.0", port=8050)
-
+app.run(
+    debug=False,
+    port=8064,
+    jupyter_mode="external"
+)
