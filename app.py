@@ -26,10 +26,8 @@ from dash import (
 file_path = "group2_cleaned_sales (2).xlsx"
 
 
-df = pd.read_excel(
-    file_path,
-    sheet_name="Group 2 Sales"
-)
+df = pd.read_excel(file_path, sheet_name=0)
+
 
 df.columns = df.columns.str.strip()
 
