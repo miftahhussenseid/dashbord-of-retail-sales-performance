@@ -4,7 +4,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 from dash import Dash, dcc, html, dash_table, Input, Output, State, ctx
 
-# LOAD DATASET
 file_path = "group2_cleaned_sales (2).xlsx"
 df = pd.read_excel(file_path, sheet_name="Group 2 Sales")
 df.columns = df.columns.str.strip()
@@ -27,7 +26,6 @@ df["Month_Number"] = df["Date"].dt.month
 df["Year_Month"] = df["Date"].dt.strftime("%Y-%m")
 df = df.sort_values("Date")
 
-# COLORS
 NAVY = "#142B4A"
 BLUE = "#2878B5"
 CYAN = "#28A9C5"
@@ -41,7 +39,6 @@ TEXT = "#334155"
 
 PALETTE = ["#2878B5", "#28A9C5", "#239B72", "#F39C45", "#8064A2", "#D9534F", "#5C8D89", "#A66DD4"]
 
-# HELPER FUNCTIONS
 def format_currency(value):
     return f"ETB {value:,.2f}"
 
@@ -109,19 +106,16 @@ def filter_box(label, component):
         style={"flex": "1", "minWidth": "170px"}
     )
 
-# FILTER OPTIONS
 regions = sorted(df["Region"].unique())
 products = sorted(df["Product"].unique())
 channels = sorted(df["Sales_Channel"].unique())
 customer_types = sorted(df["Customer_Type"].unique())
 months = df[["Month", "Month_Number"]].drop_duplicates().sort_values("Month_Number")["Month"].tolist()
 
-# CREATE DASH APP
 app = Dash(__name__)
 server = app.server
 app.title = "Retail Sales Performance Dashboard"
 
-# FILTER & SEARCH COMPONENTS
 region_filter = dcc.Dropdown(id="region-filter", options=[{"label": r, "value": r} for r in regions], multi=True, placeholder="Select regions", clearable=True)
 product_filter = dcc.Dropdown(id="product-filter", options=[{"label": p, "value": p} for p in products], multi=True, placeholder="Select products", clearable=True)
 month_filter = dcc.Dropdown(id="month-filter", options=[{"label": m, "value": m} for m in months], multi=True, placeholder="Select months", clearable=True)
@@ -145,7 +139,37 @@ clear_search_button = html.Button(
     style={"backgroundColor": "#64748B", "color": WHITE, "padding": "13px 20px", "border": "none", "borderRadius": "8px", "cursor": "pointer", "fontWeight": "bold"}
 )
 
-# DASHBOARD LAYOUT
+product_summary_table = dash_table.DataTable(
+    id="product-table",
+    columns=[
+        {"name": "Product", "id": "Product"},
+        {"name": "Units Sold", "id": "Units Sold"},
+        {"name": "Revenue (ETB)", "id": "Revenue (ETB)"},
+        {"name": "Average Discount (%)", "id": "Average Discount (%)"}
+    ],
+    data=[],
+    page_size=8,
+    sort_action="native",
+    style_table={"overflowX": "auto"},
+    style_header={"backgroundColor": NAVY, "color": WHITE, "fontWeight": "bold", "padding": "13px", "textAlign": "left"},
+    style_cell={"padding": "12px", "fontSize": "13px", "textAlign": "left", "whiteSpace": "normal", "height": "auto"},
+    style_data_conditional=[{"if": {"row_index": "odd"}, "backgroundColor": "#F4F7FB"}]
+)
+
+transaction_details_table = dash_table.DataTable(
+    id="transaction-table",
+    columns=[{"name": col, "id": col} for col in ["Transaction_ID", "Date", "Region", "Product", "Sales_Channel", "Units_Sold", "Revenue_ETB"]],
+    data=[],
+    page_size=10,
+    page_action="native",
+    sort_action="native",
+    filter_action="native",
+    style_table={"overflowX": "auto"},
+    style_header={"backgroundColor": NAVY, "color": WHITE, "fontWeight": "bold", "padding": "12px"},
+    style_cell={"padding": "10px", "fontSize": "12px", "textAlign": "left", "minWidth": "100px"},
+    style_data_conditional=[{"if": {"row_index": "odd"}, "backgroundColor": "#F4F7FB"}]
+)
+
 app.layout = html.Div(
     [
         html.Div(
@@ -195,25 +219,3 @@ app.layout = html.Div(
                         search_button,
                         clear_search_button
                     ],
-                    style={"display": "flex", "gap": "10px", "alignItems": "center", "flexWrap": "wrap"}
-                ),
-                html.P("Type a keyword and press Enter or click Search.", style={"fontSize": "12px", "color": "#64748B", "marginBottom": "0"}),
-                html.Div(id="search-status", style={"fontSize": "13px", "color": BLUE, "marginTop": "10px"})
-            ],
-            style={"backgroundColor": WHITE, "padding": "22px", "borderRadius": "14px", "boxShadow": "0 3px 12px rgba(0,0,0,0.05)", "marginBottom": "22px"}
-        ),
-        html.Div(id="kpi-container", style={"display": "grid", "gridTemplateColumns": "repeat(4, minmax(0, 1fr))", "gap": "18px", "marginBottom": "25px"}),
-        html.H2("Sales Performance Analysis", style={"color": NAVY, "fontSize": "21px", "marginBottom": "15px"}),
-        html.Div(
-            [
-                html.Div(id="monthly-chart"),
-                html.Div(id="region-chart"),
-                html.Div(id="product-region-revenue-chart"),
-                html.Div(id="product-region-units-chart"),
-                html.Div(id="units-chart"),
-                html.Div(id="channel-chart"),
-                html.Div(id="customer-chart"),
-                html.Div(id="discount-chart")
-            ],
-            className="dashboard-charts",
-
