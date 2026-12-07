@@ -32,10 +32,12 @@ df = pd.read_excel(file_path, sheet_name=0)
 df.columns = df.columns.str.strip()
 
 # Convert Date column
-df["Date"] = pd.to_datetime(
-    df["Date"],
-    errors="coerce"
-)
+if pd.api.types.is_numeric_dtype(df["Date"]):
+    df["Date"] = pd.to_datetime(df["Date"], unit="D", origin="1899-12-30", errors="coerce")
+else:
+    df["Date"] = pd.to_datetime(df["Date"], format="mixed", dayfirst=True, errors="coerce")
+
+
 
 # Convert numeric columns
 numeric_columns = [
