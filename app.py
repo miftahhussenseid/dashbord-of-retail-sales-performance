@@ -1780,8 +1780,7 @@ app.index_string = """
 # STEP 14: RUN DASHBOARD
 # ==============================================================
 
-print("Starting Retail Sales Performance Dashboard...")
+if __name__ == "__main__":
+    app.run(debug=False, host="0.0.0.0", port=8050)
 
-print("Starting Retail Sales Performance Dashboard...")
-app.run(debug=False, port=8064)
 
