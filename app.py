@@ -6,7 +6,9 @@ from dash import Dash, dcc, html, dash_table, Input, Output, State, ctx
 
 # LOAD & CLEAN DATASET
 file_path = "group2_cleaned_sales (2).xlsx"
+
 df = pd.read_excel(file_path, sheet_name=0)
+
 df.columns = df.columns.str.strip()
 
 raw_dates = df["Date"].astype(str).str.strip()
@@ -124,8 +126,8 @@ customer_types = sorted(df["Customer_Type"].unique())
 months = df[["Month", "Month_Number"]].drop_duplicates().sort_values("Month_Number")["Month"].tolist()
 
 # CREATE DASH APP
-app = Dash(__name__)
 server = app.server
+
 app.title = "Retail Sales Performance Dashboard"
 
 # FILTER & SEARCH COMPONENTS
@@ -217,3 +219,6 @@ app.layout = html.Div(
                 )
             ],
             style={"backgroundColor": WHITE, "padding": "22px", "borderRadius": "14px", "boxShadow": "0 3px 12px rgba(0,0,0,0.05)", "marginBottom": "22px"}
+            if __name__ == "__main__":
+    app.run(debug=False, host="0.0.0.0", port=8050)
+
