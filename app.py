@@ -203,7 +203,7 @@ customer_filter = dcc.Dropdown(id="customer-filter", options=[{"label": c, "valu
 
 search_input = dcc.Input(
     id="search-input", type="text",
-    placeholder="Search product, region, transaction ID, channel, or customer...",
+    placeholder="Search by transaction ID",
     debounce=False, n_submit=0,
     style={"width": "100%", "padding": "13px", "border": "1px solid #D9E2EC",
            "borderRadius": "8px", "fontSize": "14px", "outline": "none", "boxSizing": "border-box"},
