@@ -23,11 +23,8 @@ from dash import (
 # STEP 2: LOAD DATASET
 # ==============================================================
 
-file_path = "data set.xlsx"
-
 file_path = "group2_cleaned_sales (2).xlsx"
-
-
+df = pd.read_excel(file_path, sheet_name=0)
 df.columns = df.columns.str.strip()
 
 # Convert Date column
